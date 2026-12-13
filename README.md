@@ -1,62 +1,63 @@
 # USB INSPECTOR PRO
 
-**Advanced Android USB Device Detection & Diagnostics**
+**Native Android USB / OTG inspection utility**
 
-USB INSPECTOR PRO is a native Android application for identifying, inspecting, and diagnosing USB devices connected through USB OTG.
+Version: **1.1.0** · Package: `com.omar250.usbinspector` · Minimum Android: **8.0 (API 26)**
 
-## Planned Features
+USB INSPECTOR PRO is an offline-first Android application for viewing USB devices connected to a phone or tablet through USB Host / OTG. It does not require root access.
 
-- Automatic detection when a USB device is connected or disconnected.
-- Display USB Vendor ID (VID) and Product ID (PID).
-- Show manufacturer and product names when the device provides them.
-- Inspect USB device descriptors, configurations, interfaces, and endpoints.
-- Display USB class, subclass, and protocol information.
-- Show connection, permission, and device availability status.
-- Identify common device categories where the available USB descriptors support identification.
-- Support compatible USB Serial devices, including ESP32 and Arduino boards.
-- Maintain a local connection history.
-- Export diagnostic reports.
-- Arabic and English interface.
-- Offline-first operation for basic inspection.
+## Implemented in version 1.1.0
 
-## Device Information and Limitations
+- Lists USB devices currently attached to the phone.
+- Refreshes the device list on USB attach and detach broadcasts, with a manual scan button as a fallback.
+- Displays VID, PID, manufacturer and product strings when supplied by the device.
+- Displays device class, subclass, protocol, USB version, interface count and device path.
+- Requests access using Android's native USB permission dialog.
+- Inspects interfaces and endpoint direction, transfer type and maximum packet size.
+- Arabic and English UI resources; Android's selected app language controls the displayed language.
+- Works without an internet connection for the inspection features above.
 
-The app will display information that Android and the connected USB device actually expose, such as:
+## Important hardware limitations
 
-- USB identifiers and descriptors.
-- Manufacturer and product strings, when available.
-- USB class and interface information.
-- Connection and permission status.
-- Serial communication details for supported devices and protocols.
+Android's standard USB Host API does **not** reveal every device's internal chipset, CPU, firmware, temperature, or board model. These values are not guessed. They require a device-specific protocol and, in some cases, vendor documentation.
 
-**Hardware details such as the exact internal processor, firmware version, temperature, or chipset are not universally available through standard Android USB Host APIs.** These details can only be shown when the connected device exposes them through a supported protocol. Unknown values will be clearly marked as unavailable rather than guessed.
+This version displays USB descriptors only. It does not yet implement serial-terminal communication, ESP32 flashing, Arduino uploading, USB storage browsing, protocol sniffing, or a persistent connection-history database.
 
 ## Requirements
 
-- Android 8.0 or later (initial target).
-- A phone or tablet with USB Host / OTG support.
-- A compatible OTG adapter or cable.
-- No root access required.
+- Android 8.0 or newer.
+- A phone with USB Host / OTG support.
+- A suitable OTG adapter and a compatible USB device.
+- No root access.
+
+## Build
+
+GitHub Actions builds a debug APK automatically on pushes to `main`.
+
+1. Open the repository's **Actions** tab.
+2. Select the latest **Android CI** run.
+3. Wait for the run to complete successfully.
+4. Download the `USB-INSPECTOR-PRO-debug` artifact.
+
+The debug APK is signed with Android's debug key and is suitable for testing. It is not a Play Store release build.
+
+## Test checklist
+
+- Connect and disconnect a USB mouse or keyboard.
+- Connect a USB flash drive through OTG.
+- Connect an ESP32 or Arduino board that exposes a USB interface.
+- Verify that VID/PID and interface descriptors match the connected device.
+- Confirm Android displays the permission prompt when required.
+
+Actual device support depends on the phone's USB Host implementation, OTG power budget, cable, and the connected device.
 
 ## Privacy
 
-- No root access required.
-- Basic USB inspection is designed to work offline.
-- USB permissions are requested through Android's standard permission system.
-- No unnecessary collection of personal data is intended.
+- No root access.
+- No network permission is required for basic inspection.
+- USB access is controlled by Android's permission dialog.
+- Device descriptors are displayed locally.
 
 ## Technology
 
-- Native Android development.
-- Kotlin.
-- Android USB Host API.
-- Gradle.
-- GitHub Actions for automated Android builds.
-
-## Project Status
-
-Early development. Features will be implemented and validated incrementally on real Android devices and USB hardware.
-
-## License
-
-License to be determined.
+Kotlin · Native Android · Android USB Host API · Gradle · GitHub Actions
