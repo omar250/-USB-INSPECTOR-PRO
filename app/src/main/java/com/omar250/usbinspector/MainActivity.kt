@@ -189,6 +189,13 @@ class MainActivity : Activity() {
         )
         val body = bodyText(details)
         card.addView(body)
+        card.addView(bodyText(getString(
+            R.string.smart_identification,
+            vendorLabel(device.vendorId),
+            deviceCategory(device),
+            if (knownVendor(device.vendorId)) getString(R.string.identification_database_match)
+            else getString(R.string.identification_id_only)
+        )))
 
         val inspect = Button(this).apply {
             text = getString(
@@ -213,6 +220,12 @@ class MainActivity : Activity() {
                 R.string.permission_and_chipset,
                 getString(if (granted) R.string.granted else R.string.not_granted),
                 getString(R.string.chipset_limitation)
+            ) + "\\n\\n" + getString(
+                R.string.smart_identification,
+                vendorLabel(device.vendorId),
+                deviceCategory(device),
+                if (knownVendor(device.vendorId)) getString(R.string.identification_database_match)
+                else getString(R.string.identification_id_only)
             )
         )
 
@@ -243,6 +256,13 @@ class MainActivity : Activity() {
             addInfoCard(getString(R.string.no_interfaces_title), getString(R.string.no_interfaces_message))
         }
 
+        val share = Button(this).apply {
+            text = getString(R.string.share_report)
+            isAllCaps = false
+            setOnClickListener { shareDeviceReport(device, granted) }
+        }
+        content.addView(share)
+
         val back = Button(this).apply {
             text = getString(R.string.back_to_devices)
             isAllCaps = false
@@ -250,6 +270,77 @@ class MainActivity : Activity() {
         }
         content.addView(back)
     }
+
+    private fun knownVendor(id: Int): Boolean = id in vendorNames
+
+    private fun vendorLabel(id: Int): String =
+        vendorNames[id] ?: getString(R.string.vendor_unknown)
+
+    private fun deviceCategory(device: UsbDevice): String {
+        val classes = (0 until device.interfaceCount).map { device.getInterface(it).interfaceClass } +
+            listOf(device.deviceClass)
+        val categoryRes = when {
+            UsbConstants.USB_CLASS_MASS_STORAGE in classes -> R.string.category_storage
+            UsbConstants.USB_CLASS_HID in classes -> R.string.category_hid
+            UsbConstants.USB_CLASS_AUDIO in classes -> R.string.category_audio
+            UsbConstants.USB_CLASS_VIDEO in classes -> R.string.category_video
+            UsbConstants.USB_CLASS_PRINTER in classes -> R.string.category_printer
+            UsbConstants.USB_CLASS_COMM in classes || UsbConstants.USB_CLASS_CDC_DATA in classes -> R.string.category_communications
+            UsbConstants.USB_CLASS_HUB in classes -> R.string.category_hub
+            else -> R.string.category_unknown
+        }
+        return getString(categoryRes)
+    }
+
+    private fun shareDeviceReport(device: UsbDevice, granted: Boolean) {
+        val report = buildString {
+            appendLine(getString(R.string.app_name))
+            appendLine("================================")
+            appendLine("Product: ${device.productName ?: "Unknown"}")
+            appendLine("Manufacturer: ${device.manufacturerName ?: "Unknown"}")
+            appendLine("VID: ${hex(device.vendorId)}")
+            appendLine("PID: ${hex(device.productId)}")
+            appendLine("Recognized vendor: ${vendorLabel(device.vendorId)}")
+            appendLine("Category: ${deviceCategory(device)}")
+            appendLine("Identification: ${if (knownVendor(device.vendorId)) "Vendor ID database match" else "VID/PID only; unverified"}")
+            appendLine("Device class: ${device.deviceClass}")
+            appendLine("Subclass: ${device.deviceSubclass}")
+            appendLine("Protocol: ${device.deviceProtocol}")
+            appendLine("USB version: ${device.version}")
+            appendLine("Interfaces: ${device.interfaceCount}")
+            appendLine("Permission: ${if (granted) "Granted" else "Not granted"}")
+            appendLine("Device path: ${device.deviceName}")
+            appendLine()
+            appendLine("Interface details:")
+            for (i in 0 until device.interfaceCount) {
+                val intf = device.getInterface(i)
+                appendLine("Interface ${i + 1}: class=${intf.interfaceClass}, subclass=${intf.interfaceSubclass}, protocol=${intf.interfaceProtocol}")
+                for (j in 0 until intf.endpointCount) {
+                    val ep = intf.getEndpoint(j)
+                    appendLine("  Endpoint ${ep.endpointNumber}: direction=${ep.direction}, type=${ep.type}, maxPacket=${ep.maxPacketSize}")
+                }
+            }
+            appendLine()
+            appendLine("Note: USB descriptors do not reliably expose chipset, CPU, firmware, temperature, or internal hardware health.")
+        }
+        val intent = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_SUBJECT, getString(R.string.report_subject))
+            putExtra(Intent.EXTRA_TEXT, report)
+        }
+        startActivity(Intent.createChooser(intent, getString(R.string.share_report)))
+    }
+
+    private val vendorNames = mapOf(
+        0x046D to "Logitech", 0x045E to "Microsoft", 0x04E8 to "Samsung",
+        0x05AC to "Apple", 0x18D1 to "Google", 0x0BDA to "Realtek",
+        0x8087 to "Intel", 0x0B05 to "ASUS", 0x04B4 to "Cypress",
+        0x10C4 to "Silicon Labs", 0x1A86 to "QinHeng / WCH",
+        0x0403 to "FTDI", 0x067B to "Prolific", 0x1D6B to "Linux Foundation",
+        0x0951 to "Kingston", 0x0781 to "SanDisk", 0x0CF3 to "Qualcomm Atheros",
+        0x0E8D to "MediaTek", 0x1004 to "LG Electronics", 0x2717 to "Xiaomi",
+        0x2E8A to "Raspberry Pi"
+    )
 
     private fun requestUsbPermission(device: UsbDevice) {
         val flags = PendingIntent.FLAG_UPDATE_CURRENT or
