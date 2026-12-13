@@ -285,7 +285,7 @@ class MainActivity : Activity() {
         textSize = 13f
         setTextColor(0xFFD6E0EC.toInt())
         setPadding(0, dp(10), 0, dp(8))
-        textIsSelectable = true
+        setTextIsSelectable(true)
     }
 
     private fun cardParams() = LinearLayout.LayoutParams(
@@ -297,7 +297,6 @@ class MainActivity : Activity() {
         UsbConstants.USB_CLASS_AUDIO -> R.string.class_audio
         UsbConstants.USB_CLASS_COMM -> R.string.class_communications
         UsbConstants.USB_CLASS_HID -> R.string.class_hid
-        UsbConstants.USB_CLASS_PHYSICAL -> R.string.class_physical
         UsbConstants.USB_CLASS_STILL_IMAGE -> R.string.class_still_image
         UsbConstants.USB_CLASS_PRINTER -> R.string.class_printer
         UsbConstants.USB_CLASS_MASS_STORAGE -> R.string.class_mass_storage
