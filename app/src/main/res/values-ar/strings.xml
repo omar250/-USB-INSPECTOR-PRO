@@ -54,4 +54,20 @@
     <string name="endpoint_bulk">كتلي</string>
     <string name="endpoint_interrupt">مقاطعة</string>
     <string name="endpoint_unknown">غير معروف</string>
+
+    <string name="smart_identification">التعرّف على جهاز USB\nالشركة: %1$s\nالفئة المحتملة: %2$s\nموثوقية التعرّف: %3$s</string>
+    <string name="identification_database_match">معرّف الشركة معروف في قاعدة البيانات (لا يؤكد الطراز أو الشريحة)</string>
+    <string name="identification_id_only">التصنيف اعتماداً على VID/PID فقط؛ لم يتم التحقق من الشركة أو الطراز</string>
+    <string name="vendor_unknown">شركة غير معروفة</string>
+    <string name="category_storage">جهاز تخزين</string>
+    <string name="category_hid">جهاز إدخال وتحكم</string>
+    <string name="category_audio">جهاز صوتي</string>
+    <string name="category_video">جهاز فيديو</string>
+    <string name="category_printer">طابعة</string>
+    <string name="category_communications">جهاز اتصالات</string>
+    <string name="category_hub">موزّع USB</string>
+    <string name="category_unknown">جهاز غير معروف أو خاص بالشركة</string>
+    <string name="share_report">مشاركة تقرير التشخيص</string>
+    <string name="report_subject">تقرير تشخيص USB INSPECTOR PRO</string>
+
 </resources>
