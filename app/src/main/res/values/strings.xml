@@ -54,4 +54,20 @@
     <string name="endpoint_bulk">Bulk</string>
     <string name="endpoint_interrupt">Interrupt</string>
     <string name="endpoint_unknown">Unknown</string>
+
+    <string name="smart_identification">USB identification\nVendor: %1$s\nLikely device category: %2$s\nConfidence: %3$s</string>
+    <string name="identification_database_match">Known vendor ID match (not proof of exact model or chipset)</string>
+    <string name="identification_id_only">VID/PID classification only; vendor/model not verified</string>
+    <string name="vendor_unknown">Unknown vendor</string>
+    <string name="category_storage">Storage device</string>
+    <string name="category_hid">Human interface device</string>
+    <string name="category_audio">Audio device</string>
+    <string name="category_video">Video device</string>
+    <string name="category_printer">Printer</string>
+    <string name="category_communications">Communications device</string>
+    <string name="category_hub">USB hub</string>
+    <string name="category_unknown">Unknown or vendor-specific device</string>
+    <string name="share_report">SHARE DIAGNOSTIC REPORT</string>
+    <string name="report_subject">USB INSPECTOR PRO diagnostic report</string>
+
 </resources>
